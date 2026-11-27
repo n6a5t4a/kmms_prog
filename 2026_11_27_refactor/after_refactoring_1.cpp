@@ -1,44 +1,74 @@
 ﻿#include <iostream>
 #include <cmath>
 
-using namespace std;
+double calculate_average( const int arr[], const int size);
+void generate_array(int arr[], const int size);
+void print_array(const int arr[], const int size);
+void process_array(
+    int arr[], 
+    const int size,
+    const char* title,
+    const char* average_title
+);
+
 int main()
 {
-    int i; float a[10], b[10], c[10];
-    float sa, sb, sc;
-    sa = 0;
-    sb = 0;
-    sc = 0;
-    cout << "pervaja posledovatelnost" << endl;
-    for (i = 0; i < 10; i++)
-    {
-        a[i] = rand() % 10;
-        cout << a[i];
-        cout << ' ';
-        sa = sa + a[i];
-    }
-    cout << ' ' << endl;
-    cout << "srednee pervoy posledovatelnocty =" << sa / 10 << endl;
-    cout << "vtoraja posledovatelnost" << endl;
-    for (i = 0; i < 10; i++)
-    {
-        b[i] = rand() % 10;
-        cout << b[i];
-        cout << ' ';
-        sb = sb + b[i];
-    }
-    cout << ' ' << endl;
-    cout << "srednee vtoroy posledovatelnocty =" << sb / 10 << endl;
-    cout << "tretja posledovatelnost" << endl;
-    for (i = 0; i < 10; i++)
-    {
-        c[i] = rand() % 10;
-        cout << c[i];
-        cout << ' ';
-        sc = sc + c[i];
-    }
-    cout << ' ' << endl;
-    cout << "srednee tretjey posledovatelnocty =" << sc / 10 << endl;
+    const int size = 10;
+    int arr1[size], arr2[size], arr3[size];
+
+    process_array(arr1, size,
+        "Первая последовательность",
+        "Среднее первой последовательности = "
+    );
+
+    process_array(arr2, size,
+        "Вторая последовательность",
+        "Среднее второй последовательности = "
+    );
+
+    process_array(arr3, size,
+        "Третья последовательность",
+        "Среднее третьей последовательности = "
+    );
 
     return 0;
+}
+
+double calculate_average(const int arr[], const int size)
+{
+    int summ = 0;
+    for (int i = 0; i < size; i++)
+    {
+        summ = summ + arr[i];
+    }
+    return double(summ) / size;
+}
+
+void generate_array(int arr[], const int size)
+{
+    for (int i = 0; i < size; i++)
+    {
+        arr[i] = rand() % 10;
+    }
+}
+
+void print_array(const int arr[], const int size)
+{
+    for (int i = 0; i < size; i++)
+    {
+        std::cout << arr[i] << ' ';
+    }
+    std::cout << std::endl;
+}
+
+void process_array(
+    int arr[], 
+    const int size,
+    const char* title,
+    const char* average_title
+) {
+    std::cout << title << std::endl;
+    generate_array(arr, size);
+    print_array(arr, size);
+    std::cout << average_title << calculate_average(arr, size) << std::endl;
 }
