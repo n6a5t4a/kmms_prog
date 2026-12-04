@@ -1,33 +1,26 @@
 ﻿#include <iostream>
 
-bool is_non_decreasing(const double* const arr, const int size);
-void read_array(double* const arr, const int size);
+bool is_not_decreasing(const double* const arr, const int size);
 void print_result(const bool is_ordered);
+void read_array(double* const arr, const int size);
 
 int main() {
 	const int arr_size = 10;
 	double arr[arr_size];
 
 	read_array(arr, arr_size);
-	print_result(is_non_decreasing(arr, arr_size));
+	print_result(is_not_decreasing(arr, arr_size));
 
 	return 0;
 }
 
-bool is_non_decreasing(const double* const arr, const int size) {
+bool is_not_decreasing(const double* const arr, const int size) {
 	for (int i = 0; i < size - 1; i++) {
 		if (arr[i] > arr[i + 1]) {
 			return false;
 		}
 	}
 	return true;
-}
-
-void read_array(double* const arr, const int size) {
-	for (int i = 0; i < size; i++) {
-		std::cout << "Введите элемент номер " << i + 1 << ":" << std::endl;
-		std::cin >> arr[i];
-	}
 }
 
 void print_result(const bool is_ordered) {
@@ -38,3 +31,9 @@ void print_result(const bool is_ordered) {
 	}
 }
 
+void read_array(double* const arr, const int size) {
+	for (int i = 0; i < size; i++) {
+		std::cout << "Введите элемент номер " << i + 1 << ":" << std::endl;
+		std::cin >> arr[i];
+	}
+}
