@@ -1,28 +1,42 @@
-﻿#include <iostream>
-#include <cmath>
+﻿#include <cstdlib>
+#include <iostream>
 
-using namespace std;
-int main()
-{
-    int a[20], i, b;
-    for (i = 0; i < 20; i++)
-    {
-        a[i] = rand() % 20;
-        cout << a[i];
-        cout << ' ';
-    }
-    cout << endl;
-    for (i = 0; i < 10; i++)
-    {
-        b = a[i];
-        a[i] = a[19 - i];
-        a[19 - i] = b;
-    }
-    for (i = 0; i < 20; i++)
-    {
-        cout << a[i];
-        cout << ' ';
-    }
+void generate_array(int* const arr, const int size);
+void print_array(const int* const arr, const int size);
+void reverse_array(int* const arr, const int size);
 
-    return 0;
+int main() {
+	const int arr_size = 20;
+	int arr[arr_size];
+
+	generate_array(arr, arr_size);
+	print_array(arr, arr_size);
+
+	reverse_array(arr, arr_size);
+	print_array(arr, arr_size);
+
+	return 0;
+}
+
+void generate_array(int* const arr, const int size) {
+	for (int i = 0; i < size; i++) {
+		arr[i] = std::rand() % size;
+	}
+}
+
+void print_array(const int* const arr, const int size) {
+	const char format = ' ';
+	for (int i = 0; i < size; i++) {
+		std::cout << arr[i] << format;
+	}
+	std::cout << std::endl;
+}
+
+void reverse_array(int* const arr, const int size) {
+	for (int i = 0; i < size / 2; i++) {
+		const int opposite_index = size - 1 - i;
+		const int temp = arr[i];
+		arr[i] = arr[opposite_index];
+		arr[opposite_index] = temp;
+	}
 }
