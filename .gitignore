@@ -1,4 +1,8 @@
+# nbajenova
 .DS_Store
+build_*/
+lib/
+.vscode/
 
 # Prerequisites
 *.d
