@@ -32,12 +32,6 @@ class BaseObject {
         char cType;
 };
 
-struct TObject : public BaseObject {
-    float vert_speed;
-    bool is_fly;
-    float horiz_speed;
-};
-
 
 class Platform : public BaseObject {
     public:
@@ -51,11 +45,11 @@ class Platform : public BaseObject {
         }
 };
 
-/*class Movable : public BaseObject {
+class Movable : public BaseObject {
     public:
         float vert_speed;
         float horiz_speed;
-        char cType;
+        bool is_fly = false;
     public:
         Movable(float x, float y, float width, float height, float vert_speed, float horiz_speed, char cType) {
             this->x = x;
@@ -64,9 +58,23 @@ class Platform : public BaseObject {
             this->height = height;
             this->vert_speed = vert_speed;
             this->horiz_speed = horiz_speed;
-            cType = 'o';
+            this->cType = cType;
         }
-};*/
+};
+
+struct TObject : public Movable {
+    TObject() : Movable(0, 0, 0, 0, 0, 0, '@') {}
+};
+
+class Enemy : public Movable {
+public:
+    bool is_coin;
+    Enemy() : Enemy(0, 0, 0, 0, 0, 0) {}
+    Enemy(float x, float y, float width, float height,
+          float vert_speed, float horiz_speed, bool coin = false)
+        : Movable(x, y, width, height, vert_speed, horiz_speed, 'o'),
+          is_coin(coin) {}
+};
 
 Platform *brick = nullptr; 
 std::size_t   brick_len = 0;
@@ -74,7 +82,7 @@ int level = 1;
 int score;
 int maxLvl;
 
-TObject *moving = nullptr;
+Enemy *moving = nullptr;
 std::size_t   moving_len = 0;
 
 char Map[map_height][map_width + 1];
@@ -83,9 +91,9 @@ void clear_map();
 void create_level(TObject& mario);
 void delete_moving(std::size_t i);
 Platform* get_new_block();
-TObject* get_new_moving();
+Enemy* get_new_moving();
 void horizon_move_map(TObject& mario, float dx);
-void horizon_move_object(TObject* obj, TObject& mario);
+void horizon_move_object(Enemy* obj, TObject& mario);
 void init_object(TObject* obj, float x, float y, float w, float h, char inType);
 bool is_collision(const BaseObject& first, const BaseObject& second);
 bool is_pos_in_map(int x, int y);
@@ -93,9 +101,9 @@ void mario_collision(TObject& mario);
 void player_dead(TObject& mario);
 void put_object_on_map(const BaseObject& obj);
 void put_score_on_map();
-void set_object_pos(TObject* obj, float x, float y);
+void set_object_pos(BaseObject* obj, float x, float y);
 void show_map();
-void vert_move_object(TObject* obj, TObject& mario);
+void vert_move_object(Movable* obj, TObject& mario);
 
 int main() {
     TObject mario{};
@@ -192,8 +200,8 @@ void create_level(TObject& mario) {
         *get_new_block() = Platform( 150, 20, 40, 5, '#');
         *get_new_block() = Platform( 210, 15, 10, 10, '+');
 
-        init_object(get_new_moving(), 25, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 80, 10, 3, 2, 'o');
+        *get_new_moving() = Enemy(25, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy( 80, 10, 3, 2, 0, 0.5f);
     } else if (level == 2) {
         *get_new_block() = Platform( 20, 20, 40, 5, '#');
         *get_new_block() = Platform( 60, 15, 10, 10, '#');
@@ -202,24 +210,24 @@ void create_level(TObject& mario) {
         *get_new_block() = Platform( 150, 20, 40, 5, '#');
         *get_new_block() = Platform( 210, 15, 10, 10, '+');
         
-        init_object(get_new_moving(), 25, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 80, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 65, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 120, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 160, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 175, 10, 3, 2, 'o');
+        *get_new_moving() = Enemy(25, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(80, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(65, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(120, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(160, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(175, 10, 3, 2, 0, 0.5f);
     } else if (level == 3) {
         *get_new_block() = Platform( 20, 20, 40, 5, '#');
         *get_new_block() = Platform( 80, 20,  15, 5, '#');
         *get_new_block() = Platform( 120, 15, 15, 10, '#');
         *get_new_block() = Platform( 160, 10, 15, 15, '+');
 
-        init_object(get_new_moving(), 25, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 50, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 80, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 90, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 120, 10, 3, 2, 'o');
-        init_object(get_new_moving(), 130, 10, 3, 2, 'o');
+        *get_new_moving() = Enemy(25, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(50, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(80, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(90, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(120, 10, 3, 2, 0, 0.5f);
+        *get_new_moving() = Enemy(130, 10, 3, 2, 0, 0.5f);
     }
 
     maxLvl = 3;
@@ -228,8 +236,8 @@ void create_level(TObject& mario) {
 void delete_moving(std::size_t i) {
     moving_len--;
     moving[i] = moving[moving_len];
-    TObject * tmp = moving;
-    moving = new TObject[moving_len];
+    Enemy * tmp = moving;
+    moving = new Enemy[moving_len];
     std::copy(tmp, tmp + moving_len, moving);
     delete[] tmp;
 }
@@ -247,14 +255,14 @@ Platform* get_new_block() {
     return brick + brick_len - 1;
 }
 
-TObject * get_new_moving() {
+Enemy * get_new_moving() {
     moving_len++;
     if (moving == nullptr) {
-        moving = new TObject[moving_len];
+        moving = new Enemy[moving_len];
         return moving;
     }
-    TObject * tmp = moving;
-    moving = new TObject[moving_len];
+    Enemy * tmp = moving;
+    moving = new Enemy[moving_len];
     std::copy_n(tmp, moving_len - 1, moving);
     delete[] tmp;
     return moving + moving_len - 1;
@@ -275,7 +283,7 @@ void horizon_move_map(TObject& mario, float dx) {
         moving[i].x += dx;
 }
 
-void horizon_move_object(TObject* obj, TObject& mario) {
+void horizon_move_object(Enemy* obj, TObject& mario) {
     obj->x += obj->horiz_speed;
     for (std::size_t i = 0; i < brick_len; ++i) {
         if (is_collision(*obj, brick[i])) {
@@ -285,8 +293,8 @@ void horizon_move_object(TObject* obj, TObject& mario) {
         }
     }
 
-    if (obj->cType == 'o') {
-        TObject tmp = *obj;
+    if (!obj->is_coin) {
+        Enemy tmp = *obj;
         const int previous_level = level;
         vert_move_object(&tmp, mario);
         if (level != previous_level)
@@ -329,13 +337,13 @@ bool is_pos_in_map(int x, int y) {
 void mario_collision(TObject& mario) {
     std::size_t i = 0;
     while (i < moving_len) {
-        const TObject& object = moving[i];
+        const Enemy& object = moving[i];
         if (!is_collision(mario, object)) {
             ++i;
             continue;
         }
-
-        if (object.cType == 'o') {
+        if (!object.is_coin) {
+        
             const float mario_bottom = mario.y + mario.height;
             const float enemy_midpoint = object.y + object.height * 0.5f;
             const bool stomp = (
@@ -348,11 +356,8 @@ void mario_collision(TObject& mario) {
                 return;
             }
             score += 50;
-        } else if (object.cType == '$') {
-            score += 100;
         } else {
-            ++i;
-            continue;
+            score += 100;
         }
 
         // После удаления на индекс i переходит последний объект.
@@ -384,7 +389,7 @@ void put_score_on_map() {
          Map[1][i+5] = c[i];
 }
 
-void set_object_pos(TObject * obj, float x, float y) {
+void set_object_pos(BaseObject* obj, float x, float y) {
     obj->x = x;
     obj->y = y;
 }
@@ -395,7 +400,7 @@ void show_map() {
         mvprintw(j, 0, "%s", Map[j]);
 }
 
-void vert_move_object(TObject* obj, TObject& mario) {
+void vert_move_object(Movable* obj, TObject& mario) {
     obj->is_fly = true;
     obj->vert_speed += 0.05;
     set_object_pos(obj, obj->x, obj->y + obj->vert_speed);
@@ -405,8 +410,7 @@ void vert_move_object(TObject* obj, TObject& mario) {
                 obj->is_fly = false;
             if ((brick[i].cType == '?') && (obj->vert_speed < 0) && (obj == &mario)) {
                 brick[i].cType = '-';
-                init_object(get_new_moving(), brick[i].x, brick[i].y - 3, 3, 2, '$');
-                moving[moving_len - 1].vert_speed = -0.7;
+                *get_new_moving() = Enemy(brick[i].x, brick[i].y - 3, 3, 2, -0.7f, 0.5f, true);
             }
 
             obj->y -= obj->vert_speed;
