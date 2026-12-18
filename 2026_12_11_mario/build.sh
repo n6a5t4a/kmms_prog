@@ -1,5 +1,5 @@
-FILE_TO_COMPILE="mario_origin.cpp"
-FILE_NAME="out"
+FILE_TO_COMPILE="mario_oop.cpp"
+FILE_NAME="mario_oop"
 DIRECTORY="bin"
 
 FULL_PATH="$DIRECTORY/$FILE_NAME"

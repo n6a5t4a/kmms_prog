@@ -25,15 +25,6 @@
 constexpr int map_width = 80;
 constexpr int map_height = 25;
 
-struct TObject {
-    float x, y;
-    float width, height;
-    float vert_speed;
-    bool is_fly;
-    char cType;
-    float horiz_speed;
-};
-
 class BaseObject {
     public:
         float x, y;
@@ -41,14 +32,22 @@ class BaseObject {
         char cType;
 };
 
+struct TObject : public BaseObject {
+    float vert_speed;
+    bool is_fly;
+    float horiz_speed;
+};
+
+
 class Platform : public BaseObject {
     public:
-        Platform(float x, float y, float width, float height) {
+    Platform() : Platform(0, 0, 0, 0) {}
+        Platform(float x, float y, float width, float height, char type = '#') {
             this->x = x;
             this->y = y;
             this->width = width;
             this->height = height;
-            cType = '#';
+            cType = type;
         }
 };
 
@@ -69,7 +68,7 @@ class Platform : public BaseObject {
         }
 };*/
 
-TObject *brick = nullptr; 
+Platform *brick = nullptr; 
 std::size_t   brick_len = 0;
 int level = 1;
 int score;
@@ -83,16 +82,16 @@ char Map[map_height][map_width + 1];
 void clear_map();
 void create_level(TObject& mario);
 void delete_moving(std::size_t i);
-TObject* get_new_block();
+Platform* get_new_block();
 TObject* get_new_moving();
 void horizon_move_map(TObject& mario, float dx);
 void horizon_move_object(TObject* obj, TObject& mario);
 void init_object(TObject* obj, float x, float y, float w, float h, char inType);
-bool is_collision(const TObject& first, const TObject& second);
+bool is_collision(const BaseObject& first, const BaseObject& second);
 bool is_pos_in_map(int x, int y);
 void mario_collision(TObject& mario);
 void player_dead(TObject& mario);
-void put_object_on_map(TObject obj);
+void put_object_on_map(const BaseObject& obj);
 void put_score_on_map();
 void set_object_pos(TObject* obj, float x, float y);
 void show_map();
@@ -178,30 +177,30 @@ void create_level(TObject& mario) {
     score = 0;
 
     if (level == 1) {
-        init_object(get_new_block(), 20, 20, 40, 5, '#');
-            init_object(get_new_block(), 30, 10, 5, 3, '?');
-            init_object(get_new_block(), 50, 10, 5, 3, '?');
-        init_object(get_new_block(), 60, 15, 40, 10, '#');
-            init_object(get_new_block(), 60, 5, 5, 3, '-');
-            init_object(get_new_block(), 70, 5, 5, 3, '?');
-            init_object(get_new_block(), 75, 5, 5, 3, '-');
-            init_object(get_new_block(), 80, 5, 5, 3, '?');
-            init_object(get_new_block(), 85, 5, 10, 3, '-');
+        *get_new_block() = Platform( 20, 20, 40, 5, '#');
+            *get_new_block() = Platform( 30, 10, 5, 3, '?');
+            *get_new_block() = Platform( 50, 10, 5, 3, '?');
+        *get_new_block() = Platform( 60, 15, 40, 10, '#');
+            *get_new_block() = Platform( 60, 5, 5, 3, '-');
+            *get_new_block() = Platform( 70, 5, 5, 3, '?');
+            *get_new_block() = Platform( 75, 5, 5, 3, '-');
+            *get_new_block() = Platform( 80, 5, 5, 3, '?');
+            *get_new_block() = Platform( 85, 5, 10, 3, '-');
 
-        init_object(get_new_block(), 100, 20, 20, 5, '#');
-        init_object(get_new_block(), 120, 15, 10, 10, '#');
-        init_object(get_new_block(), 150, 20, 40, 5, '#');
-        init_object(get_new_block(), 210, 15, 10, 10, '+');
+        *get_new_block() = Platform( 100, 20, 20, 5, '#');
+        *get_new_block() = Platform( 120, 15, 10, 10, '#');
+        *get_new_block() = Platform( 150, 20, 40, 5, '#');
+        *get_new_block() = Platform( 210, 15, 10, 10, '+');
 
         init_object(get_new_moving(), 25, 10, 3, 2, 'o');
         init_object(get_new_moving(), 80, 10, 3, 2, 'o');
     } else if (level == 2) {
-        init_object(get_new_block(), 20, 20, 40, 5, '#');
-        init_object(get_new_block(), 60, 15, 10, 10, '#');
-        init_object(get_new_block(), 80, 20, 20, 5, '#');
-        init_object(get_new_block(), 120, 15, 10, 10, '#');
-        init_object(get_new_block(), 150, 20, 40, 5, '#');
-        init_object(get_new_block(), 210, 15, 10, 10, '+');
+        *get_new_block() = Platform( 20, 20, 40, 5, '#');
+        *get_new_block() = Platform( 60, 15, 10, 10, '#');
+        *get_new_block() = Platform( 80, 20, 20, 5, '#');
+        *get_new_block() = Platform( 120, 15, 10, 10, '#');
+        *get_new_block() = Platform( 150, 20, 40, 5, '#');
+        *get_new_block() = Platform( 210, 15, 10, 10, '+');
         
         init_object(get_new_moving(), 25, 10, 3, 2, 'o');
         init_object(get_new_moving(), 80, 10, 3, 2, 'o');
@@ -210,10 +209,10 @@ void create_level(TObject& mario) {
         init_object(get_new_moving(), 160, 10, 3, 2, 'o');
         init_object(get_new_moving(), 175, 10, 3, 2, 'o');
     } else if (level == 3) {
-        init_object(get_new_block(), 20, 20, 40, 5, '#');
-        init_object(get_new_block(), 80, 20,  15, 5, '#');
-        init_object(get_new_block(), 120, 15, 15, 10, '#');
-        init_object(get_new_block(), 160, 10, 15, 15, '+');
+        *get_new_block() = Platform( 20, 20, 40, 5, '#');
+        *get_new_block() = Platform( 80, 20,  15, 5, '#');
+        *get_new_block() = Platform( 120, 15, 15, 10, '#');
+        *get_new_block() = Platform( 160, 10, 15, 15, '+');
 
         init_object(get_new_moving(), 25, 10, 3, 2, 'o');
         init_object(get_new_moving(), 50, 10, 3, 2, 'o');
@@ -235,14 +234,14 @@ void delete_moving(std::size_t i) {
     delete[] tmp;
 }
 
-TObject * get_new_block() {
+Platform* get_new_block() {
     brick_len++;
     if (brick == nullptr) {
-        brick = new TObject[brick_len];
+        brick = new Platform[brick_len];
         return brick;
     }
-    TObject * tmp = brick;
-    brick = new TObject[brick_len];
+    Platform * tmp = brick;
+    brick = new Platform[brick_len];
     std::copy_n(tmp, brick_len - 1, brick);
     delete[] tmp;
     return brick + brick_len - 1;
@@ -309,7 +308,7 @@ void init_object(TObject * obj, float x, float y, float w, float h, char inType)
     obj->horiz_speed = 0.5;
 }
 
-bool is_collision(const TObject& first, const TObject& second) {
+bool is_collision(const BaseObject& first, const BaseObject& second) {
     return (
         first.x < second.x + second.width &&
         second.x < first.x + first.width &&
@@ -366,7 +365,7 @@ void player_dead(TObject& mario) {
     create_level(mario);
 }
 
-void put_object_on_map(TObject obj) {
+void put_object_on_map(const BaseObject& obj) {
     int ix = std::round(obj.x);
     int iy = std::round(obj.y);
     int iw = std::round(obj.width);
