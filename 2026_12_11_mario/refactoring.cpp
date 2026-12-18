@@ -275,15 +275,21 @@ void init_object(TObject * obj, float x, float y, float w, float h, char inType)
 }
 
 bool is_collision(const TObject& first, const TObject& second) {
-    const bool overlaps_x = first.x < second.x + second.width &&
-                            second.x < first.x + first.width;
-    const bool overlaps_y = first.y < second.y + second.height &&
-                            second.y < first.y + first.height;
-    return overlaps_x && overlaps_y;
+    return (
+        first.x < second.x + second.width &&
+        second.x < first.x + first.width &&
+        first.y < second.y + second.height &&
+        second.y < first.y + first.height
+    );
 }
 
 bool is_pos_in_map(int x, int y) {
-    return 0 <= x && x < map_width && 0 <= y && y < map_height;
+    return (
+        0 <= x && 
+        x < map_width && 
+        0 <= y && 
+        y < map_height
+    );
 }
 
 void mario_collision(TObject& mario) {
@@ -298,8 +304,11 @@ void mario_collision(TObject& mario) {
         if (object.cType == 'o') {
             const float mario_bottom = mario.y + mario.height;
             const float enemy_midpoint = object.y + object.height * 0.5f;
-            const bool stomp = mario.is_fly && mario.vert_speed > 0 &&
-                               mario_bottom < enemy_midpoint;
+            const bool stomp = (
+                mario.is_fly && 
+                mario.vert_speed > 0 &&
+                mario_bottom < enemy_midpoint
+            );
             if (!stomp) {
                 player_dead(mario);
                 return;
